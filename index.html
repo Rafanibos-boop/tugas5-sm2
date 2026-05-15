@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RUMA — Live in Beauty</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300;1,9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1A1510;
+  --cream:#FBF7F2;
+  --warm:#F4EDE3;
+  --sand:#E2D5C3;
+  --clay:#BFA07A;
+  --rust:#B55C35;
+  --forest:#3D5A47;
+  --mist:#C8D5C0;
+  --text-dim:#8A7A68;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden;cursor:crosshair}
+
+/* CURSOR */
+#dot{width:8px;height:8px;background:var(--rust);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform .2s}
+#ring{width:32px;height:32px;border:1px solid var(--clay);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+body:has(a:hover) #dot,body:has(button:hover) #dot{transform:scale(3);background:var(--rust);mix-blend-mode:multiply}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--ink);z-index:9990;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease,visibility .8s}
+#loader.out{opacity:0;visibility:hidden}
+.l-logo{font-family:'Fraunces',serif;color:var(--cream);font-size:3.5rem;letter-spacing:.15em;animation:pulse 1s ease-in-out infinite alternate}
+.l-progress{width:180px;height:1px;background:rgba(255,255,255,.15);margin-top:2rem;overflow:hidden}
+.l-bar{height:100%;background:var(--clay);width:0;animation:load 1.5s ease forwards}
+@keyframes load{to{width:100%}}
+@keyframes pulse{to{opacity:.5}}
+
+/* CART PANEL */
+#cart-overlay{position:fixed;inset:0;background:rgba(26,21,16,.5);z-index:800;opacity:0;visibility:hidden;transition:all .3s;backdrop-filter:blur(4px)}
+#cart-overlay.open{opacity:1;visibility:visible}
+#cart-panel{position:fixed;right:0;top:0;bottom:0;width:420px;background:var(--cream);z-index:801;transform:translateX(100%);transition:transform .4s cubic-bezier(.77,0,.175,1);display:flex;flex-direction:column}
+#cart-panel.open{transform:translateX(0)}
+.cart-head{padding:28px 32px;border-bottom:1px solid var(--sand);display:flex;justify-content:space-between;align-items:center}
+.cart-head h3{font-family:'Fraunces',serif;font-size:1.4rem;font-weight:300}
+#cart-close{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--ink);line-height:1}
+#cart-items{flex:1;overflow-y:auto;padding:24px 32px}
+.cart-empty{text-align:center;padding:80px 0;color:var(--text-dim);font-size:.9rem}
+.cart-item{display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--sand)}
+.cart-item img{width:72px;height:72px;object-fit:cover}
+.ci-name{font-size:.9rem;font-weight:500;margin-bottom:4px}
+.ci-price{font-size:.85rem;color:var(--text-dim)}
+.ci-qty{display:flex;align-items:center;gap:10px;margin-top:8px}
+.ci-qty button{width:22px;height:22px;border:1px solid var(--sand);background:none;cursor:pointer;font-size:.9rem;transition:background .2s}
+.ci-qty button:hover{background:var(--sand)}
+.ci-qty span{font-size:.85rem;min-width:16px;text-align:center}
+.ci-remove{background:none;border:none;cursor:pointer;color:var(--text-dim);font-size:1.1rem;padding:4px;transition:color .2s}
+.ci-remove:hover{color:var(--rust)}
+.cart-foot{padding:24px 32px;border-top:1px solid var(--sand)}
+.cart-total{display:flex;justify-content:space-between;margin-bottom:20px;font-size:.95rem}
+.cart-total strong{font-family:'Fraunces',serif;font-size:1.3rem}
+.btn-checkout{width:100%;padding:16px;background:var(--ink);color:var(--cream);border:none;font-family:'Instrument Sans',sans-serif;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:background .3s}
+.btn-checkout:hover{background:var(--rust)}
+.cart-badge{display:none;position:absolute;top:-6px;right:-6px;background:var(--rust);color:white;border-radius:50%;width:18px;height:18px;font-size:10px;align-items:center;justify-content:center}
+.cart-badge.show{display:flex}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:20px 48px;display:flex;justify-content:space-between;align-items:center;mix-blend-mode:normal;transition:background .4s,border .4s}
+nav.scrolled{background:rgba(251,247,242,.92);border-bottom:1px solid var(--sand);backdrop-filter:blur(12px)}
+.nav-logo{font-family:'Fraunces',serif;font-size:1.6rem;letter-spacing:.12em;color:var(--ink);font-weight:700}
+.nav-mid{display:flex;gap:36px;list-style:none}
+.nav-mid a{text-decoration:none;color:var(--ink);font-size:.78rem;letter-spacing:2px;text-transform:uppercase;opacity:.7;transition:opacity .3s}
+.nav-mid a:hover{opacity:1}
+.nav-right{display:flex;align-items:center;gap:24px}
+.nav-search{background:none;border:none;cursor:pointer;font-size:1rem;color:var(--ink);opacity:.7;transition:opacity .3s}
+.nav-search:hover{opacity:1}
+#cart-btn{background:none;border:1px solid var(--sand);padding:10px 20px;cursor:pointer;font-family:'Instrument Sans',sans-serif;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;position:relative;transition:all .3s;color:var(--ink)}
+#cart-btn:hover{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+
+/* HERO — full editorial split */
+.hero{min-height:100vh;display:grid;grid-template-columns:55% 45%;padding-top:80px;position:relative}
+.hero-l{padding:80px 48px 80px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2}
+.hero-eyebrow{font-size:.72rem;letter-spacing:4px;text-transform:uppercase;color:var(--rust);margin-bottom:40px;display:flex;align-items:center;gap:16px;opacity:0;animation:up .8s ease .2s forwards}
+.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--rust)}
+h1.hero-h{font-family:'Fraunces',serif;font-size:clamp(4rem,7vw,7.5rem);line-height:.95;font-weight:300;color:var(--ink);margin-bottom:0;opacity:0;animation:up .9s ease .4s forwards}
+h1.hero-h em{font-style:italic;display:block;color:var(--rust);padding-left:2rem}
+.hero-body{font-size:1rem;color:var(--text-dim);line-height:1.8;max-width:380px;margin:40px 0 56px;opacity:0;animation:up .9s ease .6s forwards}
+.hero-actions{display:flex;gap:0;opacity:0;animation:up .9s ease .8s forwards}
+.btn-main{display:inline-block;padding:18px 48px;background:var(--ink);color:var(--cream);text-decoration:none;font-size:.78rem;letter-spacing:3px;text-transform:uppercase;position:relative;overflow:hidden;transition:color .3s}
+.btn-main::after{content:'';position:absolute;inset:0;background:var(--rust);transform:translateX(-101%);transition:transform .4s cubic-bezier(.77,0,.175,1)}
+.btn-main:hover::after{transform:translateX(0)}
+.btn-main span{position:relative;z-index:1}
+.btn-ghost{display:inline-flex;align-items:center;gap:12px;padding:18px 32px;border:1px solid var(--sand);color:var(--ink);text-decoration:none;font-size:.78rem;letter-spacing:3px;text-transform:uppercase;transition:all .3s}
+.btn-ghost:hover{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.hero-r{position:relative;overflow:hidden}
+.hero-img-main{width:100%;height:100%;object-fit:cover;display:block;animation:zoomin 12s ease infinite alternate}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.04)}}
+.hero-tag-float{position:absolute;bottom:48px;left:-20px;background:var(--cream);padding:20px 28px;border-left:3px solid var(--rust);animation:up .8s ease 1.2s both}
+.hero-tag-float .big{font-family:'Fraunces',serif;font-size:2.2rem;font-weight:700;color:var(--ink);line-height:1}
+.hero-tag-float .sm{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-top:4px}
+.hero-scroll{position:absolute;bottom:32px;right:48px;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--text-dim);font-size:.7rem;letter-spacing:3px;text-transform:uppercase;animation:float 3s ease-in-out infinite}
+.hero-scroll::after{content:'';width:1px;height:50px;background:var(--clay)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* TICKER */
+.ticker{background:var(--ink);padding:14px 0;overflow:hidden}
+.ticker-track{display:flex;animation:ticker 22s linear infinite;white-space:nowrap}
+.ticker-track span{color:var(--sand);font-size:.72rem;letter-spacing:3px;text-transform:uppercase;padding:0 48px}
+.ticker-track .sep{color:var(--clay)}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* FEATURE BAND */
+.feature-band{padding:60px 48px;display:flex;gap:0;border-bottom:1px solid var(--sand)}
+.feat-item{flex:1;padding:0 40px;border-right:1px solid var(--sand);display:flex;gap:16px;align-items:flex-start}
+.feat-item:first-child{padding-left:0}
+.feat-item:last-child{border-right:none}
+.feat-icon{font-size:1.4rem;margin-top:2px;flex-shrink:0}
+.feat-text h4{font-size:.8rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;font-weight:600}
+.feat-text p{font-size:.82rem;color:var(--text-dim);line-height:1.6}
+
+/* EDITORIAL SECTION — full bleed image + text overlap */
+.editorial{display:grid;grid-template-columns:1fr 1fr;min-height:80vh;position:relative;overflow:hidden}
+.editorial-img{position:relative;overflow:hidden}
+.editorial-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.editorial-img:hover img{transform:scale(1.03)}
+.editorial-content{padding:80px 72px;display:flex;flex-direction:column;justify-content:center;background:var(--warm)}
+.editorial.reverse{direction:rtl}
+.editorial.reverse > *{direction:ltr}
+.overline{font-size:.68rem;letter-spacing:4px;text-transform:uppercase;color:var(--rust);margin-bottom:20px}
+.editorial-content h2{font-family:'Fraunces',serif;font-size:clamp(2.4rem,4vw,3.8rem);font-weight:300;line-height:1.05;margin-bottom:24px;color:var(--ink)}
+.editorial-content h2 em{font-style:italic;color:var(--rust)}
+.editorial-content p{font-size:.95rem;color:var(--text-dim);line-height:1.9;max-width:400px;margin-bottom:40px}
+.price-tag{display:inline-flex;align-items:center;gap:16px;margin-bottom:32px}
+.pt-from{font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim)}
+.pt-price{font-family:'Fraunces',serif;font-size:2rem;color:var(--ink)}
+
+/* SHOP GRID — bento/masonry style */
+.shop{padding:80px 48px}
+.shop-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:56px}
+.shop-header h2{font-family:'Fraunces',serif;font-size:clamp(2.5rem,5vw,4.5rem);font-weight:300;line-height:1}
+.shop-header h2 span{display:block;font-style:italic;color:var(--rust)}
+.filter-pills{display:flex;gap:10px}
+.pill{padding:8px 20px;border:1px solid var(--sand);background:none;font-family:'Instrument Sans',sans-serif;font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .3s;color:var(--ink)}
+.pill.active,.pill:hover{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+
+/* BENTO GRID */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:auto;gap:16px}
+.bento-item{position:relative;overflow:hidden;background:var(--warm);cursor:crosshair;transition:opacity .3s,transform .3s}
+
+/* ── BENTO BASE ── */
+/* Layout di-handle 100% oleh JS via inline style */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+
+/* Filtered layout — kategori spesifik, tampil 4-col grid */
+.bento.filtered{grid-template-columns:repeat(4,1fr)}
+.bento.filtered .bento-item{grid-column:span 1 !important;grid-row:span 1 !important}
+.bento.filtered .bento-item img{min-height:320px}
+
+/* Expanded all: 4-col grid */
+.bento.show-all{grid-template-columns:repeat(4,1fr)}
+.bento.show-all .bento-item{grid-column:span 1 !important;grid-row:span 1 !important}
+.bento.show-all .bento-item img{min-height:300px}
+
+/* Show-more strip */
+.show-more-strip{display:flex;align-items:center;gap:24px;margin-top:32px}
+.show-more-strip::before,.show-more-strip::after{content:'';flex:1;height:1px;background:var(--sand)}
+.btn-show-more{padding:12px 36px;border:1px solid var(--ink);background:none;font-family:'Instrument Sans',sans-serif;font-size:.75rem;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;color:var(--ink);transition:all .3s;white-space:nowrap;flex-shrink:0}
+.btn-show-more:hover{background:var(--ink);color:var(--cream)}
+.btn-show-more.expanded{background:var(--ink);color:var(--cream)}
+
+.bento-item img{width:100%;height:100%;object-fit:cover;display:block;min-height:280px;transition:transform .6s ease}
+.bento-item:hover img{transform:scale(1.06)}
+.bento-info{position:absolute;bottom:0;left:0;right:0;padding:20px 24px 20px;background:linear-gradient(to top, rgba(26,21,16,.88) 0%, transparent 100%);color:white;transform:translateY(60px);transition:transform .4s ease}
+.bento-item:hover .bento-info{transform:translateY(0)}
+.bento-name{font-size:.95rem;font-weight:500;margin-bottom:4px}
+.bento-desc{font-size:.78rem;opacity:.7;margin-bottom:12px}
+.bento-foot{display:flex;justify-content:space-between;align-items:center}
+.bento-price{font-family:'Fraunces',serif;font-size:1.2rem}
+.bento-add{padding:8px 16px;background:var(--rust);color:white;border:none;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:background .3s;font-family:'Instrument Sans',sans-serif}
+.bento-add:hover{background:var(--cream);color:var(--ink)}
+.bento-badge{position:absolute;top:16px;left:16px;background:var(--rust);color:white;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;padding:5px 12px;z-index:2}
+
+/* ABOUT — horizontal timeline-style */
+.about{padding:100px 48px;background:var(--ink);color:var(--cream);position:relative;overflow:hidden}
+.about::before{content:'2016';position:absolute;right:-40px;top:50%;font-family:'Fraunces',serif;font-size:18rem;font-weight:700;color:rgba(255,255,255,.03);transform:translateY(-50%);line-height:1;pointer-events:none}
+.about-inner{display:grid;grid-template-columns:1fr 1fr;gap:120px;align-items:center}
+.about-left h2{font-family:'Fraunces',serif;font-size:clamp(3rem,5vw,5rem);font-weight:300;line-height:1;margin-bottom:32px}
+.about-left h2 em{font-style:italic;color:var(--clay)}
+.about-left p{color:rgba(251,247,242,.6);line-height:1.9;font-size:.95rem;max-width:440px;margin-bottom:48px}
+.stat-row{display:flex;gap:60px;border-top:1px solid rgba(255,255,255,.1);padding-top:40px}
+.stat-n{font-family:'Fraunces',serif;font-size:3.2rem;color:var(--clay)}
+.stat-l{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:rgba(251,247,242,.4);margin-top:4px}
+.about-right{display:flex;flex-direction:column;gap:0}
+.timeline-item{padding:32px 0;border-bottom:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:60px 1fr;gap:24px;align-items:start}
+.timeline-item:last-child{border-bottom:none}
+.tl-year{font-family:'Fraunces',serif;font-size:.85rem;color:var(--clay);padding-top:4px}
+.tl-content h4{font-size:.9rem;font-weight:500;margin-bottom:8px}
+.tl-content p{font-size:.82rem;color:rgba(251,247,242,.5);line-height:1.7}
+
+/* TESTIMONIALS — magazine pull-quote style */
+.testimonials{padding:100px 48px;background:var(--warm);overflow:hidden}
+.testi-banner{margin-bottom:80px}
+.testi-banner h2{font-family:'Fraunces',serif;font-size:clamp(3rem,6vw,6rem);font-weight:300;line-height:1;color:var(--ink)}
+.testi-banner h2 em{font-style:italic;color:var(--rust)}
+
+/* Carousel layout */
+.testi-carousel-wrap{position:relative}
+.testi-track{display:flex;gap:28px;transition:transform .55s cubic-bezier(.77,0,.175,1)}
+.testi-card{min-width:480px;max-width:480px;flex-shrink:0;background:var(--cream);padding:44px;border-bottom:3px solid var(--clay);position:relative;transition:transform .4s ease,box-shadow .4s ease;cursor:default}
+.testi-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(26,21,16,.1)}
+.testi-card::before{content:'"';font-family:'Fraunces',serif;font-size:8rem;position:absolute;top:-10px;left:24px;color:rgba(191,160,122,.18);line-height:1;pointer-events:none}
+.testi-card.featured{background:var(--ink);color:var(--cream);min-width:560px;max-width:560px;border-bottom-color:var(--rust)}
+.testi-card.featured::before{color:rgba(255,255,255,.07)}
+.testi-card.featured .testi-text-main{color:rgba(251,247,242,.85)}
+.testi-card.featured .testi-name{color:var(--cream)}
+.testi-card.featured .testi-role{color:var(--clay)}
+.testi-card.featured .testi-person{border-top-color:rgba(255,255,255,.1)}
+.testi-stars{color:var(--rust);font-size:.78rem;letter-spacing:5px;margin-bottom:16px;animation:starPop .6s ease both}
+@keyframes starPop{0%{opacity:0;letter-spacing:0}100%{opacity:1;letter-spacing:5px}}
+.testi-text-main{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:300;font-style:italic;line-height:1.6;margin-bottom:32px;color:var(--ink);position:relative;z-index:1}
+.testi-person{display:flex;align-items:center;gap:16px;padding-top:24px;border-top:1px solid var(--sand)}
+.testi-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--clay)}
+.testi-name{font-size:.88rem;font-weight:600;color:var(--ink)}
+.testi-role{font-size:.76rem;color:var(--text-dim);margin-top:2px}
+
+/* Floating badge */
+.testi-badge{display:inline-block;background:var(--rust);color:white;font-size:.6rem;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;margin-bottom:14px}
+
+/* Carousel nav */
+.testi-nav{display:flex;align-items:center;gap:16px;margin-top:40px}
+.testi-btn{width:44px;height:44px;border:1px solid var(--sand);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s;color:var(--ink);font-size:1rem}
+.testi-btn:hover{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.testi-dots{display:flex;gap:8px;margin-left:8px}
+.testi-dot{width:8px;height:8px;border-radius:50%;background:var(--sand);border:none;cursor:pointer;transition:all .3s;padding:0}
+.testi-dot.active{background:var(--rust);width:24px;border-radius:4px}
+
+/* Floating words animation */
+.testi-float-word{position:absolute;font-family:'Fraunces',serif;font-style:italic;color:rgba(191,160,122,.12);pointer-events:none;font-size:clamp(4rem,8vw,9rem);font-weight:700;line-height:1;white-space:nowrap;animation:floatWord 14s ease-in-out infinite}
+@keyframes floatWord{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-20px) rotate(-3deg)}}
+
+/* Entry animations for cards */
+.testi-card{opacity:0;transform:translateX(40px)}
+.testi-card.card-in{opacity:1;transform:translateX(0);transition:opacity .6s ease,transform .6s ease,box-shadow .4s ease}
+.testi-card.card-in:nth-child(2){transition-delay:.1s}
+.testi-card.card-in:nth-child(3){transition-delay:.2s}
+
+/* Removed old */
+.testi-layout{display:none}
+.testi-featured{display:none}
+.testi-side{display:none}
+.testi-small{display:none}
+.testi-quote-big{display:none}
+.testi-sm-person,.testi-sm-city,.testi-text{display:none}
+
+/* INSTAGRAM BAND */
+.insta{padding:0 48px 80px}
+.insta-head{text-align:center;margin-bottom:40px}
+.insta-head p{font-size:.78rem;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim)}
+.insta-head h3{font-family:'Fraunces',serif;font-size:2rem;font-weight:300;color:var(--ink)}
+.insta-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.insta-item{aspect-ratio:1;overflow:hidden;position:relative}
+.insta-item img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.insta-item:hover img{transform:scale(1.08)}
+.insta-overlay{position:absolute;inset:0;background:rgba(26,21,16,.5);opacity:0;transition:opacity .3s;display:flex;align-items:center;justify-content:center;color:white;font-size:.75rem;letter-spacing:2px;text-transform:uppercase}
+.insta-item:hover .insta-overlay{opacity:1}
+
+/* CONTACT SECTION */
+.contact-section{padding:100px 48px;background:var(--cream);border-top:1px solid var(--sand)}
+.contact-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;max-width:1200px;margin:0 auto}
+.contact-left h2{font-family:'Fraunces',serif;font-size:clamp(2.4rem,4vw,3.8rem);font-weight:300;line-height:1.05;margin-bottom:16px;color:var(--ink)}
+.contact-left h2 em{font-style:italic;color:var(--rust)}
+.contact-left p{font-size:.95rem;color:var(--text-dim);line-height:1.9;margin-bottom:40px;max-width:380px}
+.contact-info-list{display:flex;flex-direction:column;gap:20px}
+.contact-info-item{display:flex;gap:16px;align-items:flex-start}
+.ci-icon{width:44px;height:44px;background:var(--warm);border:1px solid var(--sand);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.ci-text h5{font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px}
+.ci-text p{font-size:.9rem;color:var(--ink);line-height:1.6}
+.contact-form{background:var(--warm);padding:48px;border-top:3px solid var(--rust)}
+.contact-form h3{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:300;margin-bottom:6px;color:var(--ink)}
+.contact-form .form-sub{font-size:.82rem;color:var(--text-dim);margin-bottom:32px}
+.cform-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.cform-row.full{grid-template-columns:1fr}
+.cfield{display:flex;flex-direction:column;gap:6px}
+.cfield label{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim)}
+.cfield input,.cfield select,.cfield textarea{border:1px solid var(--sand);background:white;padding:12px 16px;font-family:'Instrument Sans',sans-serif;font-size:.88rem;color:var(--ink);outline:none;transition:border .2s;width:100%}
+.cfield input:focus,.cfield select:focus,.cfield textarea:focus{border-color:var(--clay)}
+.cfield textarea{resize:vertical;min-height:100px}
+.btn-send{width:100%;padding:16px;background:var(--ink);color:var(--cream);border:none;font-family:'Instrument Sans',sans-serif;font-size:.78rem;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:background .3s;margin-top:8px}
+.btn-send:hover{background:var(--rust)}
+.contact-sent{display:none;text-align:center;padding:40px 0}
+.contact-sent .sent-icon{font-size:2.5rem;margin-bottom:16px}
+.contact-sent h4{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:300;margin-bottom:8px}
+.contact-sent p{font-size:.85rem;color:var(--text-dim)}
+
+/* FOOTER */
+footer{background:var(--ink);color:rgba(251,247,242,.6);padding:80px 48px 40px}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:64px;padding-bottom:64px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:40px}
+.f-logo{font-family:'Fraunces',serif;font-size:2.2rem;letter-spacing:.12em;color:var(--cream);margin-bottom:20px;display:block}
+.f-brand p{font-size:.85rem;line-height:1.9;max-width:280px;margin-bottom:28px}
+.social-row{display:flex;gap:12px}
+.soc{width:36px;height:36px;border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;text-decoration:none;color:rgba(251,247,242,.5);font-size:.75rem;font-weight:600;transition:all .3s}
+.soc:hover{background:var(--rust);border-color:var(--rust);color:white}
+.f-col h4{font-size:.68rem;letter-spacing:3px;text-transform:uppercase;color:var(--clay);margin-bottom:20px}
+.f-col ul{list-style:none}
+.f-col li{margin-bottom:10px;font-size:.85rem;transition:color .3s;cursor:default}
+.f-col li:hover{color:var(--cream)}
+.f-contact .row{display:flex;gap:10px;margin-bottom:10px;font-size:.85rem;align-items:flex-start}
+.f-contact .icon{color:var(--clay);flex-shrink:0;margin-top:2px}
+.footer-bot{display:flex;justify-content:space-between;align-items:center;font-size:.75rem}
+.footer-bot span:last-child{color:var(--clay)}
+
+/* NOTIFY TOAST */
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--cream);padding:14px 28px;font-size:.82rem;letter-spacing:1px;z-index:900;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .4s;opacity:0;border-left:3px solid var(--rust);pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* CHECKOUT MODAL */
+#checkout-modal{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .3s}
+#checkout-modal.open{opacity:1;visibility:visible}
+.modal-bg{position:absolute;inset:0;background:rgba(26,21,16,.7);backdrop-filter:blur(6px)}
+.modal-box{position:relative;background:var(--cream);width:560px;max-height:85vh;overflow-y:auto;z-index:1;padding:48px}
+.modal-box h3{font-family:'Fraunces',serif;font-size:1.8rem;font-weight:300;margin-bottom:8px}
+.modal-box .sub{font-size:.82rem;color:var(--text-dim);margin-bottom:36px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-row.full{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim)}
+.field input,.field select,.field textarea{border:1px solid var(--sand);background:white;padding:12px 16px;font-family:'Instrument Sans',sans-serif;font-size:.9rem;color:var(--ink);outline:none;transition:border .2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--clay)}
+.field select{appearance:none;cursor:pointer}
+.order-summary{background:var(--warm);padding:24px;margin:24px 0;border-left:3px solid var(--clay)}
+.os-title{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:16px}
+.os-item{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:8px}
+.os-total{display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--sand);margin-top:8px;font-weight:600}
+.os-total .amt{font-family:'Fraunces',serif;font-size:1.2rem;color:var(--rust)}
+.btn-pay{width:100%;padding:18px;background:var(--ink);color:var(--cream);border:none;font-family:'Instrument Sans',sans-serif;font-size:.78rem;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:background .3s;margin-top:8px}
+.btn-pay:hover{background:var(--rust)}
+.modal-close{position:absolute;top:24px;right:24px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text-dim);transition:color .2s}
+.modal-close:hover{color:var(--ink)}
+
+/* ORDER SUCCESS */
+#success-modal{position:fixed;inset:0;z-index:910;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all .3s}
+#success-modal.open{opacity:1;visibility:visible}
+.success-box{position:relative;background:var(--cream);width:480px;padding:64px 48px;text-align:center;z-index:1}
+.success-icon{font-size:3.5rem;margin-bottom:24px;animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(0)}80%{transform:scale(1.1)}100%{transform:scale(1)}}
+.success-box h3{font-family:'Fraunces',serif;font-size:2rem;font-weight:300;margin-bottom:12px}
+.success-box p{color:var(--text-dim);font-size:.9rem;line-height:1.8;margin-bottom:32px}
+.btn-continue{padding:14px 40px;background:var(--ink);color:var(--cream);border:none;font-family:'Instrument Sans',sans-serif;font-size:.78rem;letter-spacing:3px;text-transform:uppercase;cursor:pointer}
+
+/* REVEAL */
+.rx{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s ease}
+.rx.vis{opacity:1;transform:translateY(0)}
+.rx-l{transition-delay:.1s}.rx-2{transition-delay:.2s}.rx-3{transition-delay:.3s}.rx-4{transition-delay:.4s}
+
+/* ANIMS */
+@keyframes up{to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="l-logo">RUMA</div><div class="l-progress"><div class="l-bar"></div></div></div>
+<div id="dot"></div><div id="ring"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- CART OVERLAY -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+<div id="cart-panel">
+  <div class="cart-head">
+    <h3>Keranjang Belanja</h3>
+    <button id="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div id="cart-items"><div class="cart-empty">Keranjang masih kosong ✦</div></div>
+  <div class="cart-foot" id="cart-foot" style="display:none">
+    <div class="cart-total"><span>Total</span><strong id="cart-total-price">Rp 0</strong></div>
+    <button class="btn-checkout" onclick="openCheckout()">Lanjut ke Pembayaran →</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div id="checkout-modal">
+  <div class="modal-bg" onclick="closeCheckout()"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeCheckout()">✕</button>
+    <h3>Formulir Pemesanan</h3>
+    <p class="sub">Isi data pengiriman kamu dengan lengkap</p>
+    <div class="form-row">
+      <div class="field"><label>Nama Lengkap</label><input type="text" placeholder="contoh: Budi Santoso"></div>
+      <div class="field"><label>No. WhatsApp</label><input type="text" placeholder="08xx-xxxx-xxxx"></div>
+    </div>
+    <div class="form-row full">
+      <div class="field"><label>Alamat Lengkap</label><input type="text" placeholder="Jl. contoh No. 12, RT/RW..."></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Kota</label><input type="text" placeholder="Semarang"></div>
+      <div class="field"><label>Kode Pos</label><input type="text" placeholder="50000"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Provinsi</label>
+        <select>
+          <option>Jawa Tengah</option><option>Jawa Barat</option><option>Jawa Timur</option>
+          <option>DKI Jakarta</option><option>DI Yogyakarta</option><option>Bali</option>
+          <option>Sumatera Utara</option><option>Kalimantan Timur</option>
+        </select>
+      </div>
+      <div class="field"><label>Metode Pembayaran</label>
+        <select>
+          <option>Transfer Bank (BCA)</option><option>Transfer Bank (Mandiri)</option>
+          <option>QRIS</option><option>COD (Jabodetabek)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="field"><label>Catatan (opsional)</label><input type="text" placeholder="Warna, ukuran, atau instruksi khusus..."></div>
+    </div>
+    <div class="order-summary" id="order-summary">
+      <div class="os-title">Ringkasan Pesanan</div>
+      <div id="os-items"></div>
+      <div class="os-total"><span>Total Pembayaran</span><span class="amt" id="os-total"></span></div>
+    </div>
+    <button class="btn-pay" onclick="placeOrder()">✓ Konfirmasi Pesanan</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="success-modal">
+  <div class="modal-bg"></div>
+  <div class="success-box">
+    <div class="success-icon">🎉</div>
+    <h3>Pesanan Diterima!</h3>
+    <p>Terima kasih telah berbelanja di RUMA.<br>Tim kami akan menghubungi kamu via WhatsApp dalam <strong>1×24 jam</strong> untuk konfirmasi pengiriman.</p>
+    <button class="btn-continue" onclick="finishOrder()">Lanjut Belanja</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">RUMA</div>
+  <ul class="nav-mid">
+    <li><a href="#shop">Koleksi</a></li>
+    <li><a href="#about">Tentang</a></li>
+    <li><a href="#testimonials">Ulasan</a></li>
+    <li><a href="#contact">Kontak</a></li>
+    <li><a href="#footer">Info</a></li>
+  </ul>
+  <div class="nav-right">
+    <button id="cart-btn" onclick="openCart()">
+      🛒 Keranjang
+      <span class="cart-badge" id="cart-badge">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-l">
+    <div class="hero-eyebrow">Furniture & Home Decor · Kelompok 5</div>
+    <h1 class="hero-h">Beri Ruang<em>Jiwamu</em></h1>
+    <p class="hero-body">Furnitur artisanal dari tangan pengrajin lokal. Setiap potongan kayu, setiap jahitan — dibuat dengan cinta untuk rumahmu.</p>
+    <div class="hero-actions">
+      <a href="#shop" class="btn-main"><span>Belanja Sekarang</span></a>
+      <a href="#about" class="btn-ghost">Kenali Kami →</a>
+    </div>
+  </div>
+  <div class="hero-r">
+    <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=900&q=80&auto=format&fit=crop" alt="Sofa modern ruang tamu" class="hero-img-main">
+    <div class="hero-tag-float">
+      <div class="big">500+</div>
+      <div class="sm">Produk Tersedia</div>
+    </div>
+    <div class="hero-scroll">Scroll</div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>Furnitur Artisanal</span><span class="sep">✦</span>
+    <span>Material Kayu Lokal</span><span class="sep">✦</span>
+    <span>Free Konsultasi Desain</span><span class="sep">✦</span>
+    <span>Garansi 3 Tahun</span><span class="sep">✦</span>
+    <span>Pengiriman Seluruh Indonesia</span><span class="sep">✦</span>
+    <span>Cicilan 0%</span><span class="sep">✦</span>
+    <span>Furnitur Artisanal</span><span class="sep">✦</span>
+    <span>Material Kayu Lokal</span><span class="sep">✦</span>
+    <span>Free Konsultasi Desain</span><span class="sep">✦</span>
+    <span>Garansi 3 Tahun</span><span class="sep">✦</span>
+    <span>Pengiriman Seluruh Indonesia</span><span class="sep">✦</span>
+    <span>Cicilan 0%</span><span class="sep">✦</span>
+  </div>
+</div>
+
+<!-- FEATURE BAND -->
+<div class="feature-band rx">
+  <div class="feat-item">
+    <div class="feat-icon">🚚</div>
+    <div class="feat-text"><h4>Gratis Ongkir</h4><p>Gratis ongkos kirim ke seluruh Jawa untuk pembelian di atas Rp 2 juta</p></div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon">🔨</div>
+    <div class="feat-text"><h4>Handmade</h4><p>Setiap produk dibuat tangan oleh pengrajin berpengalaman, bukan mesin</p></div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon">🌿</div>
+    <div class="feat-text"><h4>Kayu Lokal</h4><p>100% dari kayu jati, sengon, dan mahoni pilihan bersertifikasi FSC</p></div>
+  </div>
+  <div class="feat-item">
+    <div class="feat-icon">↩️</div>
+    <div class="feat-text"><h4>Retur 30 Hari</h4><p>Tidak puas? Kembalikan dalam 30 hari, kami bayar biaya pengirimannya</p></div>
+  </div>
+</div>
+
+<!-- EDITORIAL 1 -->
+<div class="editorial rx">
+  <div class="editorial-img">
+    <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=800&q=80&auto=format&fit=crop" alt="Sofa Linen Malva ruang tamu">
+  </div>
+  <div class="editorial-content">
+    <div class="overline">Koleksi Unggulan</div>
+    <h2>Sofa yang<br><em>Memelukmu</em><br>Pulang Kerja</h2>
+    <p>Dibuat dari busa high-density berlapis kain linen premium, sofa kami dirancang untuk menjadi tempat paling nyaman di seluruh rumahmu. Rangka kayu jati solid yang tahan puluhan tahun.</p>
+    <div class="price-tag">
+      <span class="pt-from">Mulai dari</span>
+      <span class="pt-price">Rp 6.500.000</span>
+    </div>
+    <button class="btn-main" onclick="addToCartDirect('Sofa Linen Malva','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200&q=80&auto=format&fit=crop',8500000)"><span>+ Tambah ke Keranjang</span></button>
+  </div>
+</div>
+
+<div class="editorial reverse rx">
+  <div class="editorial-img">
+    <img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=800&q=80&auto=format&fit=crop" alt="Ranjang Saga kamar tidur">
+  </div>
+  <div class="editorial-content">
+    <div class="overline">Kamar Tidur</div>
+    <h2>Tidur Seperti<br><em>di Surga</em><br>Setiap Malam</h2>
+    <p>Ranjang kami menggunakan headboard berlapis fabric premium dengan kaki kayu solid. Tersedia dalam tiga ukuran: Single, Queen, dan King. Warna bisa dikustomisasi sesuai permintaan.</p>
+    <div class="price-tag">
+      <span class="pt-from">Mulai dari</span>
+      <span class="pt-price">Rp 4.200.000</span>
+    </div>
+    <button class="btn-main" onclick="addToCartDirect('Ranjang Saga Queen','https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=200&q=80&auto=format&fit=crop',5800000)"><span>+ Tambah ke Keranjang</span></button>
+  </div>
+</div>
+
+<!-- SHOP GRID -->
+<section class="shop" id="shop">
+  <div class="shop-header rx">
+    <h2>Semua<br><span>Koleksi</span></h2>
+    <div class="filter-pills">
+      <button class="pill active" onclick="filterItems(this,'all')">Semua</button>
+      <button class="pill" onclick="filterItems(this,'sofa')">Sofa</button>
+      <button class="pill" onclick="filterItems(this,'meja')">Meja</button>
+      <button class="pill" onclick="filterItems(this,'rak')">Rak</button>
+      <button class="pill" onclick="filterItems(this,'dekor')">Dekorasi</button>
+    </div>
+  </div>
+  <div class="bento rx" id="bento-grid">
+
+    <!-- ===== SOFA (4 produk) ===== -->
+    <div class="bento-item" data-cat="sofa" data-featured="1">
+      <span class="bento-badge">Best Seller</span>
+      <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=700&q=80&auto=format&fit=crop" alt="Sofa Malva 3-Seater">
+      <div class="bento-info">
+        <div class="bento-name">Sofa Malva 3-Seater</div>
+        <div class="bento-desc">Linen premium · Kayu jati solid · 3 warna</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 8.500.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Sofa Malva 3-Seater','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=200&q=80',8500000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="sofa" data-featured="1">
+      <img src="https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=500&q=80&auto=format&fit=crop" alt="Kursi Kurva Rotan">
+      <div class="bento-info">
+        <div class="bento-name">Kursi Kurva Rotan</div>
+        <div class="bento-desc">Rotan alami · Bantal ergonomis</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 2.750.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Kursi Kurva Rotan','https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=200&q=80',2750000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="sofa">
+      <span class="bento-badge">New</span>
+      <img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=500&q=80&auto=format&fit=crop" alt="Sofa Velvet Luxe">
+      <div class="bento-info">
+        <div class="bento-name">Sofa Velvet Luxe</div>
+        <div class="bento-desc">Beludru premium · Kaki emas · 2-seater</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 6.200.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Sofa Velvet Luxe','https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=200&q=80',6200000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="sofa">
+      <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&q=80&auto=format&fit=crop" alt="Armchair Santai Nara">
+      <div class="bento-info">
+        <div class="bento-name">Armchair Santai Nara</div>
+        <div class="bento-desc">Kain wool · Rangka kayu oak · Bantal lepas</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 3.400.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Armchair Santai Nara','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=200&q=80',3400000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MEJA (4 produk) ===== -->
+    <div class="bento-item" data-cat="meja" data-featured="1">
+      <img src="https://images.unsplash.com/photo-1611269154421-4e27233ac5c7?w=600&q=80&auto=format&fit=crop" alt="Meja Kopi Wabi">
+      <div class="bento-info">
+        <div class="bento-name">Meja Kopi Wabi</div>
+        <div class="bento-desc">Mahoni alami · Kaki besi tempa</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 3.900.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Meja Kopi Wabi','https://images.unsplash.com/photo-1611269154421-4e27233ac5c7?w=200&q=80',3900000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="meja" data-featured="1">
+      <span class="bento-badge">Best Seller</span>
+      <img src="https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=600&q=80&auto=format&fit=crop" alt="Meja Kerja Studi Oak">
+      <div class="bento-info">
+        <div class="bento-name">Meja Kerja Studi Oak</div>
+        <div class="bento-desc">Kayu oak solid · Laci tersembunyi · 140cm</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 5.100.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Meja Kerja Studi Oak','https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=200&q=80',5100000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="meja">
+      <img src="https://images.unsplash.com/photo-1617806118233-18e1de247200?w=600&q=80&auto=format&fit=crop" alt="Meja Makan Panjang Jati">
+      <div class="bento-info">
+        <div class="bento-name">Meja Makan Panjang Jati</div>
+        <div class="bento-desc">Jati solid · 6 orang · Natural finish</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 9.800.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Meja Makan Panjang Jati','https://images.unsplash.com/photo-1617806118233-18e1de247200?w=200&q=80',9800000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="meja">
+      <span class="bento-badge">Limited</span>
+      <img src="https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=600&q=80&auto=format&fit=crop" alt="Meja Konsol Mira">
+      <div class="bento-info">
+        <div class="bento-name">Meja Konsol Mira</div>
+        <div class="bento-desc">Sengon + besi hitam · Minimalis modern</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 2.300.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Meja Konsol Mira','https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=200&q=80',2300000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RAK (4 produk) — gambar RAK yang benar ===== -->
+    <div class="bento-item" data-cat="rak" data-featured="1">
+      <span class="bento-badge">New</span>
+      <img src="https://images.unsplash.com/photo-1532372320572-cda25653a26d?w=600&q=80&auto=format&fit=crop" alt="Rak Dinding Sage">
+      <div class="bento-info">
+        <div class="bento-name">Rak Dinding Sage</div>
+        <div class="bento-desc">Pinus alami · Desain Skandinavia · Set 3</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 1.200.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Rak Dinding Sage','https://images.unsplash.com/photo-1532372320572-cda25653a26d?w=200&q=80',1200000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="rak" data-featured="1">
+      <img src="https://images.unsplash.com/photo-1594620302200-9a762244a156?w=600&q=80&auto=format&fit=crop" alt="Rak Buku Tall Jati">
+      <div class="bento-info">
+        <div class="bento-name">Rak Buku Tall Jati</div>
+        <div class="bento-desc">Kayu jati · 5 tingkat · 180cm</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 4.500.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Rak Buku Tall Jati','https://images.unsplash.com/photo-1594620302200-9a762244a156?w=200&q=80',4500000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="rak">
+      <img src="https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=600&q=80&auto=format&fit=crop" alt="Rak TV Maro">
+      <div class="bento-info">
+        <div class="bento-name">Rak TV Maro</div>
+        <div class="bento-desc">MDF + veneer jati · Laci geser · 180cm</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 3.200.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Rak TV Maro','https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=200&q=80',3200000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="rak">
+      <span class="bento-badge">Best Seller</span>
+      <img src="https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=600&q=80&auto=format&fit=crop" alt="Rak Sudut Nordic">
+      <div class="bento-info">
+        <div class="bento-name">Rak Sudut Nordic</div>
+        <div class="bento-desc">Kayu pinus · 4 tingkat sudut · Putih bersih</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 1.650.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Rak Sudut Nordic','https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=200&q=80',1650000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DEKORASI (4 produk) ===== -->
+    <div class="bento-item" data-cat="dekor" data-featured="1">
+      <img src="https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=500&q=80&auto=format&fit=crop" alt="Lampu Standing Arco">
+      <div class="bento-info">
+        <div class="bento-name">Lampu Standing Arco</div>
+        <div class="bento-desc">Besi tempa + kap linen · Tinggi 165cm</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 1.800.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Lampu Standing Arco','https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=200&q=80',1800000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="dekor" data-featured="1">
+      <span class="bento-badge">Limited</span>
+      <img src="https://images.unsplash.com/photo-1618220179428-22790b461013?w=500&q=80&auto=format&fit=crop" alt="Cermin Arch Gold">
+      <div class="bento-info">
+        <div class="bento-name">Cermin Arch Gold</div>
+        <div class="bento-desc">Rangka kuningan · 120×60cm · Dinding</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 2.100.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Cermin Arch Gold','https://images.unsplash.com/photo-1618220179428-22790b461013?w=200&q=80',2100000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="dekor">
+      <img src="https://images.unsplash.com/photo-1600166898405-da9535204843?w=600&q=80&auto=format&fit=crop" alt="Karpet Tekstur Bulu">
+      <div class="bento-info">
+        <div class="bento-name">Karpet Tekstur Bulu</div>
+        <div class="bento-desc">Serat sintetis premium · 160×230cm · Anti-slip</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 980.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Karpet Tekstur Bulu','https://images.unsplash.com/photo-1600166898405-da9535204843?w=200&q=80',980000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-item" data-cat="dekor">
+      <span class="bento-badge">New</span>
+      <img src="https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=700&q=80&auto=format&fit=crop" alt="Set Pot Keramik Botanik">
+      <div class="bento-info">
+        <div class="bento-name">Set Pot Keramik Botanik</div>
+        <div class="bento-desc">Keramik glasir · 3 ukuran · Termasuk alas</div>
+        <div class="bento-foot">
+          <span class="bento-price">Rp 450.000</span>
+          <button class="bento-add" onclick="addToCart(this,'Set Pot Keramik Botanik','https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=200&q=80',450000)">+ Tambah</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end bento grid -->
+
+  <!-- Show more strip -->
+  <div class="show-more-strip" id="show-more-strip">
+    <button class="btn-show-more" id="btn-show-more" onclick="toggleShowAll(this)">
+      Lihat Semua 16 Produk ↓
+    </button>
+  </div>
+
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-inner">
+    <div class="about-left rx">
+      <h2>Bukan Sekadar<br>Toko <em>Furnitur</em></h2>
+      <p>RUMA lahir dari keinginan sederhana: setiap orang berhak memiliki rumah yang indah, nyaman, dan bercerita. Kami percaya furnitur bukan sekadar objek — ia adalah bagian dari cara kita hidup.</p>
+      <p>Setiap potongan kayu dipilih secara langsung dari hutan bersertifikasi. Setiap produk dikerjakan oleh tangan pengrajin kami di Jepara dan Semarang.</p>
+      <div class="stat-row">
+        <div><div class="stat-n">8+</div><div class="stat-l">Tahun Berdiri</div></div>
+        <div><div class="stat-n">2K+</div><div class="stat-l">Pelanggan</div></div>
+        <div><div class="stat-n">100%</div><div class="stat-l">Kayu Lokal</div></div>
+      </div>
+    </div>
+    <div class="about-right rx rx-2">
+      <div class="timeline-item">
+        <div class="tl-year">2016</div>
+        <div class="tl-content"><h4>Didirikan di Semarang</h4><p>Dimulai dari garasi kecil dengan 3 orang pengrajin dan mimpi besar.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-year">2018</div>
+        <div class="tl-content"><h4>Ekspansi ke Jepara</h4><p>Bermitra dengan pengrajin ukir Jepara untuk memperluas koleksi premium.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-year">2021</div>
+        <div class="tl-content"><h4>Toko Online Resmi</h4><p>Mulai melayani pengiriman ke seluruh Indonesia melalui platform digital.</p></div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-year">2024</div>
+        <div class="tl-content"><h4>2.000+ Keluarga Bahagia</h4><p>Lebih dari 2.000 rumah di Indonesia kini memiliki sentuhan RUMA.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div style="position:relative">
+    <span class="testi-float-word" style="right:-40px;top:0;animation-delay:0s">Indah</span>
+    <span class="testi-float-word" style="left:-20px;bottom:80px;font-size:6rem;animation-delay:3s;animation-duration:18s">Nyaman</span>
+  </div>
+  <div class="testi-banner rx">
+    <h2>Kata Mereka<br>yang <em>Sudah<br>Merasakannya</em></h2>
+  </div>
+
+  <div class="testi-carousel-wrap rx">
+    <div class="testi-track" id="testi-track">
+
+      <!-- Card 1 - Featured -->
+      <div class="testi-card featured">
+        <div class="testi-badge">⭐ Top Review</div>
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text-main">"Saya tidak menyangka furniture online bisa sebaik ini. Sofa Malva yang saya terima kondisinya sempurna, packaging-nya super aman, dan kualitas kainnya jauh di atas harga. Ruang tamu saya sekarang terasa seperti di showroom desain interior!"</p>
+        <div class="testi-person">
+          <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&q=80&auto=format&fit=crop" alt="Dewi" class="testi-avatar">
+          <div>
+            <div class="testi-name">Dewi Rahmawati</div>
+            <div class="testi-role">Interior Designer · Surabaya</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text-main">"Meja kopi Wabi jadi centerpiece ruang tamu. Semua tamu nanya belinya di mana. Kualitas kayu mahoni-nya halus dan indah banget!"</p>
+        <div class="testi-person">
+          <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=100&h=100&q=80&auto=format&fit=crop" alt="Anisa" class="testi-avatar">
+          <div>
+            <div class="testi-name">Anisa Putri</div>
+            <div class="testi-role">Content Creator · Jakarta</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text-main">"Konsultasi desain gratisnya beneran berguna. Tim RUMA bantu saya milih yang cocok buat ruang sempit saya. Hasilnya luar biasa dan melampaui ekspektasi!"</p>
+        <div class="testi-person">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&q=80&auto=format&fit=crop" alt="Budi" class="testi-avatar">
+          <div>
+            <div class="testi-name">Budi Santoso</div>
+            <div class="testi-role">Arsitek · Bandung</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text-main">"Rak Dinding Sage yang saya beli sudah 1 tahun, masih mulus dan kokoh banget. Worth every rupiah! Packaging sangat aman, tidak ada cacat satu pun."</p>
+        <div class="testi-person">
+          <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&q=80&auto=format&fit=crop" alt="Sari" class="testi-avatar">
+          <div>
+            <div class="testi-name">Sari Lestari</div>
+            <div class="testi-role">Ibu Rumah Tangga · Yogyakarta</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text-main">"Cermin Arch Gold di kamar tidur saya jadi statement piece yang bikin semua orang takjub. Finishing kuningannya benar-benar premium dan elegan."</p>
+        <div class="testi-person">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&q=80&auto=format&fit=crop" alt="Rizal" class="testi-avatar">
+          <div>
+            <div class="testi-name">Rizal Fahmi</div>
+            <div class="testi-role">Fotografer · Semarang</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Navigation -->
+    <div class="testi-nav">
+      <button class="testi-btn" id="testi-prev" onclick="testiPrev()">←</button>
+      <button class="testi-btn" id="testi-next" onclick="testiNext()">→</button>
+      <div class="testi-dots" id="testi-dots">
+        <button class="testi-dot active" onclick="testiGo(0)"></button>
+        <button class="testi-dot" onclick="testiGo(1)"></button>
+        <button class="testi-dot" onclick="testiGo(2)"></button>
+        <button class="testi-dot" onclick="testiGo(3)"></button>
+        <button class="testi-dot" onclick="testiGo(4)"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTAGRAM BAND -->
+<div class="insta">
+  <div class="insta-head rx">
+    <p>Ikuti kami di</p>
+    <h3>@ruma.decor</h3>
+  </div>
+  <div class="insta-grid rx">
+    <div class="insta-item"><img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&q=80&auto=format&fit=crop" alt=""><div class="insta-overlay">@ruma.decor</div></div>
+    <div class="insta-item"><img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=300&q=80&auto=format&fit=crop" alt=""><div class="insta-overlay">@ruma.decor</div></div>
+    <div class="insta-item"><img src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=300&q=80&auto=format&fit=crop" alt=""><div class="insta-overlay">@ruma.decor</div></div>
+    <div class="insta-item"><img src="https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=300&q=80&auto=format&fit=crop" alt=""><div class="insta-overlay">@ruma.decor</div></div>
+    <div class="insta-item"><img src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=300&q=80&auto=format&fit=crop" alt=""><div class="insta-overlay">@ruma.decor</div></div>
+  </div>
+</div>
+
+<!-- CONTACT SECTION -->
+<section class="contact-section" id="contact">
+  <div class="contact-inner">
+    <div class="contact-left rx">
+      <div class="overline">Hubungi Kami</div>
+      <h2>Ada Pertanyaan?<br><em>Kami Siap</em><br>Membantu</h2>
+      <p>Tim RUMA siap melayani konsultasi furnitur, custom order, hingga pertanyaan pengiriman. Hubungi kami kapan saja.</p>
+      <div class="contact-info-list">
+        <div class="contact-info-item">
+          <div class="ci-icon">📍</div>
+          <div class="ci-text">
+            <h5>Alamat Showroom</h5>
+            <p>Jl. Kayu Manis No. 45, Semarang<br>Jawa Tengah 50234</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="ci-icon">📞</div>
+          <div class="ci-text">
+            <h5>Telepon / WhatsApp</h5>
+            <p>+62 812-3456-7890</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="ci-icon">✉️</div>
+          <div class="ci-text">
+            <h5>Email</h5>
+            <p>halo@ruma-decor.id</p>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="ci-icon">🕐</div>
+          <div class="ci-text">
+            <h5>Jam Operasional</h5>
+            <p>Senin – Sabtu · 09.00 – 18.00 WIB</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form rx rx-2" id="contact-form-wrap">
+      <h3>Kirim Pesan</h3>
+      <p class="form-sub">Isi formulir di bawah, kami akan balas dalam 1×24 jam</p>
+      <div class="cform-row">
+        <div class="cfield"><label>Nama Lengkap *</label><input type="text" id="cf-nama" placeholder="contoh: Budi Santoso"></div>
+        <div class="cfield"><label>No. WhatsApp *</label><input type="text" id="cf-wa" placeholder="08xx-xxxx-xxxx"></div>
+      </div>
+      <div class="cform-row full">
+        <div class="cfield"><label>Email</label><input type="email" id="cf-email" placeholder="nama@email.com"></div>
+      </div>
+      <div class="cform-row full">
+        <div class="cfield"><label>Topik</label>
+          <select id="cf-topik">
+            <option value="">— Pilih topik —</option>
+            <option>Konsultasi Desain Ruangan</option>
+            <option>Custom Order Furnitur</option>
+            <option>Pertanyaan Produk</option>
+            <option>Status Pengiriman</option>
+            <option>Garansi & Retur</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+      </div>
+      <div class="cform-row full">
+        <div class="cfield"><label>Pesan *</label><textarea id="cf-pesan" placeholder="Tuliskan pertanyaan atau kebutuhan Anda di sini..."></textarea></div>
+      </div>
+      <button class="btn-send" onclick="sendContact()">✉ Kirim Pesan</button>
+      <div class="contact-sent" id="contact-sent">
+        <div class="sent-icon">✅</div>
+        <h4>Pesan Terkirim!</h4>
+        <p>Terima kasih telah menghubungi RUMA.<br>Tim kami akan segera membalas via WhatsApp atau Email.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="footer-top">
+    <div class="f-brand">
+      <span class="f-logo">RUMA</span>
+      <p>Menghadirkan kehangatan dan keindahan ke setiap sudut rumah Indonesia. Dibuat dengan cinta oleh tangan-tangan pengrajin lokal.</p>
+      <div class="social-row">
+        <a href="#" class="soc" title="Instagram">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="#" class="soc" title="X / Twitter">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="#" class="soc" title="Facebook">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+        <a href="#" class="soc" title="YouTube">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+        </a>
+        <a href="#" class="soc" title="TikTok">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.78a4.85 4.85 0 0 1-1.01-.09z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="f-col">
+      <h4>Koleksi</h4>
+      <ul>
+        <li>Sofa & Kursi</li><li>Meja & Rak</li><li>Kamar Tidur</li>
+        <li>Dekorasi</li><li>Custom Order</li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Layanan</h4>
+      <ul>
+        <li>Konsultasi Gratis</li><li>Pengiriman</li><li>Instalasi</li>
+        <li>Garansi Produk</li><li>Retur & Refund</li>
+      </ul>
+    </div>
+    <div class="f-col f-contact">
+      <h4>Kontak</h4>
+      <div class="row"><span class="icon">📍</span><span>Jl. Kayu Manis No. 45, Semarang, Jawa Tengah 50234</span></div>
+      <div class="row"><span class="icon">📞</span><span>+62 812-3456-7890</span></div>
+      <div class="row"><span class="icon">✉️</span><span>halo@ruma-decor.id</span></div>
+      <div class="row"><span class="icon">🕐</span><span>Senin–Sabtu 09.00–18.00 WIB</span></div>
+    </div>
+  </div>
+  <div class="footer-bot">
+    <span>© 2024 RUMA Furniture & Home Decor. All rights reserved.</span>
+    <span>© 2025 RUMA. All rights reserved.</span>
+  </div>
+</footer>
+
+<script>
+// --- CART SYSTEM ---
+let cart = [];
+
+function fmt(n){ return 'Rp '+n.toLocaleString('id-ID') }
+
+function addToCart(btn, name, img, price){
+  const existing = cart.find(i=>i.name===name);
+  if(existing){ existing.qty++; }
+  else{ cart.push({name,img,price,qty:1}); }
+  updateCartUI();
+  showToast('✓ ' + name + ' berhasil ditambahkan ke keranjang');
+  if(btn){btn.textContent='✓ Ditambahkan';btn.style.background='#3D5A47';setTimeout(()=>{btn.textContent='+ Tambah';btn.style.background=''},2000)}
+}
+
+function addToCartDirect(name,img,price){
+  addToCart(null,name,img,price);
+}
+
+function updateCartUI(){
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const count = cart.reduce((s,i)=>s+i.qty,0);
+  const badge = document.getElementById('cart-badge');
+  badge.textContent = count;
+  badge.classList.toggle('show', count>0);
+  document.getElementById('cart-total-price').textContent = fmt(total);
+  document.getElementById('cart-foot').style.display = cart.length?'':'none';
+  
+  const el = document.getElementById('cart-items');
+  if(!cart.length){ el.innerHTML='<div class="cart-empty">Keranjang masih kosong ✦</div>'; return; }
+  
+  el.innerHTML = cart.map((item,idx)=>`
+    <div class="cart-item">
+      <img src="${item.img}" alt="${item.name}" style="border-radius:2px">
+      <div>
+        <div class="ci-name">${item.name}</div>
+        <div class="ci-price">${fmt(item.price)} / item</div>
+        <div class="ci-qty">
+          <button onclick="changeQty(${idx},-1)">−</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty(${idx},1)">+</button>
+        </div>
+      </div>
+      <button class="ci-remove" onclick="removeItem(${idx})" title="Hapus produk">✕</button>
+    </div>
+  `).join('');
+}
+
+function changeQty(idx, delta){
+  cart[idx].qty += delta;
+  if(cart[idx].qty <= 0) cart.splice(idx,1);
+  updateCartUI();
+}
+
+function removeItem(idx){
+  cart.splice(idx,1);
+  updateCartUI();
+}
+
+function openCart(){
+  document.getElementById('cart-overlay').classList.add('open');
+  document.getElementById('cart-panel').classList.add('open');
+}
+function closeCart(){
+  document.getElementById('cart-overlay').classList.remove('open');
+  document.getElementById('cart-panel').classList.remove('open');
+}
+
+function openCheckout(){
+  if(!cart.length){ showToast('Keranjang masih kosong!'); return; }
+  closeCart();
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('os-items').innerHTML = cart.map(i=>`
+    <div class="os-item"><span>${i.name} ×${i.qty}</span><span>${fmt(i.price*i.qty)}</span></div>
+  `).join('');
+  document.getElementById('os-total').textContent = fmt(total);
+  document.getElementById('checkout-modal').classList.add('open');
+}
+function closeCheckout(){
+  document.getElementById('checkout-modal').classList.remove('open');
+}
+
+function placeOrder(){
+  const inputs = document.querySelectorAll('#checkout-modal input');
+  const nama = inputs[0].value.trim();
+  const wa = inputs[1].value.trim();
+  if(!nama||!wa){ showToast('Nama dan No. WA wajib diisi!'); return; }
+  document.getElementById('checkout-modal').classList.remove('open');
+  document.getElementById('success-modal').classList.add('open');
+}
+
+function finishOrder(){
+  cart = [];
+  updateCartUI();
+  document.getElementById('success-modal').classList.remove('open');
+  document.querySelectorAll('#checkout-modal input').forEach(i=>i.value='');
+}
+
+// --- CONTACT FORM ---
+function sendContact(){
+  const nama = document.getElementById('cf-nama').value.trim();
+  const wa   = document.getElementById('cf-wa').value.trim();
+  const pesan= document.getElementById('cf-pesan').value.trim();
+  if(!nama || !wa){ showToast('Nama dan No. WhatsApp wajib diisi!'); return; }
+  if(!pesan){ showToast('Pesan tidak boleh kosong!'); return; }
+  // Sembunyikan form, tampilkan konfirmasi
+  document.querySelectorAll('#contact-form-wrap .cform-row, #contact-form-wrap .btn-send, #contact-form-wrap .form-sub').forEach(el=>el.style.display='none');
+  document.getElementById('contact-sent').style.display='block';
+  showToast('✓ Pesan berhasil dikirim!');
+}
+
+// --- TOAST ---
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// --- FILTER ---
+// Layout bento 5 produk — 2 baris penuh, zero gap
+const FEAT_STYLES = [
+  {col:'1/7',  row:'1/3', minH:'636px'},  // [0] hero gede kiri, span 2 baris
+  {col:'7/13', row:'1/2', minH:'310px'},  // [1] kanan atas lebar
+  {col:'7/9',  row:'2/3', minH:'310px'},  // [2] kanan bawah kiri
+  {col:'9/11', row:'2/3', minH:'310px'},  // [3] kanan bawah tengah
+  {col:'11/13',row:'2/3', minH:'310px'},  // [4] kanan bawah kanan
+];
+const FEAT_ROWS = '310px 310px';
+
+function clearFeatStyles(items){
+  items.forEach(item=>{
+    item.style.gridColumn='';
+    item.style.gridRow='';
+    item.querySelector('img').style.minHeight='';
+  });
+}
+
+function filterItems(btn, cat){
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  const grid = document.getElementById('bento-grid');
+  const items = [...document.querySelectorAll('.bento-item')];
+  const strip = document.getElementById('show-more-strip');
+  const showBtn = document.getElementById('btn-show-more');
+
+  // Reset state
+  grid.classList.remove('show-all','filtered');
+  grid.style.gridTemplateRows = '';
+  clearFeatStyles(items);
+  if(showBtn){ showBtn.textContent='Lihat Semua 16 Produk ↓'; showBtn.classList.remove('expanded'); }
+
+  if(cat === 'all'){
+    strip.style.display = '';
+    // Sembunyikan semua dulu
+    items.forEach(i=>i.style.display='none');
+    // Ambil 6 featured, assign layout bento variatif
+    const featured = items.filter(i=>i.dataset.featured==='1').slice(0,5);
+    grid.style.gridTemplateRows = FEAT_ROWS;
+    featured.forEach((item, idx)=>{
+      const s = FEAT_STYLES[idx];
+      item.style.display = '';
+      item.style.gridColumn = s.col;
+      item.style.gridRow = s.row;
+      item.querySelector('img').style.minHeight = s.minH;
+    });
+  } else {
+    strip.style.display = 'none';
+    grid.classList.add('filtered');
+    items.forEach(item=>{
+      item.style.display = item.dataset.cat===cat ? '' : 'none';
+    });
+  }
+}
+
+function toggleShowAll(btn){
+  const grid = document.getElementById('bento-grid');
+  const items = [...document.querySelectorAll('.bento-item')];
+  const expanded = btn.classList.contains('expanded');
+
+  if(!expanded){
+    grid.classList.add('show-all');
+    grid.style.gridTemplateRows = '';
+    clearFeatStyles(items);
+    items.forEach(i=>{ i.style.display=''; });
+    btn.textContent='← Tampilkan Lebih Sedikit';
+    btn.classList.add('expanded');
+  } else {
+    grid.classList.remove('show-all');
+    // Kembali ke featured 6
+    items.forEach(i=>i.style.display='none');
+    const featured = items.filter(i=>i.dataset.featured==='1').slice(0,5);
+    grid.style.gridTemplateRows = FEAT_ROWS;
+    featured.forEach((item,idx)=>{
+      const s = FEAT_STYLES[idx];
+      item.style.display='';
+      item.style.gridColumn=s.col;
+      item.style.gridRow=s.row;
+      item.querySelector('img').style.minHeight=s.minH;
+    });
+    btn.textContent='Lihat Semua 16 Produk ↓';
+    btn.classList.remove('expanded');
+    document.getElementById('shop').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+
+// Jalankan filter "Semua" saat halaman pertama kali dimuat
+window.addEventListener('load', ()=>{
+  const allBtn = document.querySelector('.pill.active');
+  if(allBtn) filterItems(allBtn, 'all');
+});
+
+// --- LOADER ---
+window.addEventListener('load',()=>{setTimeout(()=>document.getElementById('loader').classList.add('out'),1600)});
+
+// --- CURSOR ---
+const dot = document.getElementById('dot'), ring = document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx-4+'px';dot.style.top=my-4+'px'});
+(function anim(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx-16+'px';ring.style.top=ry-16+'px';requestAnimationFrame(anim)})();
+
+// --- NAV SCROLL ---
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60);
+});
+
+// --- REVEAL ---
+const obs = new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.rx').forEach(el=>obs.observe(el));
+
+// --- TESTIMONIAL CAROUSEL ---
+let testiIdx = 0;
+const testiCards = document.querySelectorAll('.testi-card');
+const testiDots  = document.querySelectorAll('.testi-dot');
+const track      = document.getElementById('testi-track');
+
+// Entry animation on first load
+setTimeout(()=>{
+  testiCards.forEach((c,i)=>{
+    setTimeout(()=>c.classList.add('card-in'), i*120);
+  });
+},400);
+
+function testiUpdateTrack(){
+  const card = testiCards[0];
+  const gap  = 28;
+  const w    = card.getBoundingClientRect().width + gap;
+  track.style.transform = `translateX(-${testiIdx * w}px)`;
+  testiDots.forEach((d,i)=>d.classList.toggle('active', i===testiIdx));
+}
+
+function testiNext(){
+  testiIdx = Math.min(testiIdx+1, testiCards.length-1);
+  testiUpdateTrack();
+}
+function testiPrev(){
+  testiIdx = Math.max(testiIdx-1, 0);
+  testiUpdateTrack();
+}
+function testiGo(i){
+  testiIdx = i;
+  testiUpdateTrack();
+}
+
+// Auto-advance carousel every 5s
+setInterval(()=>{
+  testiIdx = (testiIdx+1) % testiCards.length;
+  testiUpdateTrack();
+}, 5000);
+
+// Touch/drag support
+let dragStartX=0, dragging=false;
+track.addEventListener('mousedown', e=>{dragStartX=e.clientX; dragging=true});
+track.addEventListener('mouseup',   e=>{
+  if(!dragging)return; dragging=false;
+  const dx = e.clientX - dragStartX;
+  if(dx < -40) testiNext();
+  else if(dx > 40) testiPrev();
+});
+track.addEventListener('mouseleave',()=>{dragging=false});
+track.addEventListener('touchstart', e=>{dragStartX=e.touches[0].clientX}, {passive:true});
+track.addEventListener('touchend',   e=>{
+  const dx = e.changedTouches[0].clientX - dragStartX;
+  if(dx < -40) testiNext();
+  else if(dx > 40) testiPrev();
+});
+</script>
+</body>
+</html>
